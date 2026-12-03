@@ -77,7 +77,7 @@ VC data model / SD-JWT / BBS+ の選択的開示は無い）。一方
 
 ## 暗号 provider は注入する
 
-この repo は kagi に依存しない。`seal-fn` / `open-fn` を受け取るだけ:
+この repo は kagi に依存しない。既存の開示契約では以下の provider に対応する。
 
 - ブラウザ: `kagi.crypto.noble/noble-provider` — 同期・純 JS `@noble/*`・Rust なし。
   X25519+ML-KEM-768 / Ed25519+ML-DSA-65 の hybrid をブラウザでも縮退させない。
@@ -122,12 +122,39 @@ attestation は [`nekko`](https://github.com/kotoba-lang/kotoba-rad)（Radicle �
 `ed25519.core` に直接依存しており、それが今日 JVM 専用だから。互換性は主張ではなく
 **両方向のテスト**で確かめている。
 
-## 封筒の置き場
+## 端末での封緘と復旧
 
-`rirekisho.store` は `{:get-object :put-object :exists?}` を受け取る ——
-`storj.store/store-fns` が返し、`kagi.store/object-sealed-block-store` が消費するのと
-同じ形。`put!` は DEK を**返す**が置き場には渡さない（どこに保つかは受け取った側が
-決める。既定を用意すると、その既定が『安全な置き場』だと読まれる）。
+`rirekisho.store/put!` は端末鍵と利用者管理の復旧鍵で DEK をそれぞれ包む。
+返す値は `{:key :envelope :version}`。端末の版マニフェストは、暗号文、nonce、AAD、
+版付きの `device` / `user-recovery` スロットを保持する。初期版に kagi のスロットはない。
+暗号 provider は端末内に注入する。AES-256-GCM の 32 バイト鍵と、同じ鍵で再利用しない
+96 ビットの nonce を使う。利用者の復旧鍵は端末内で生成した高エントロピーの 32 バイト鍵とする。
+鍵、履歴書平文、復号結果を永続化や IPC・ネットワーク・ログへ渡す処理はこの経路に置かない。
+
+- バックアップの書き出しには `export-backup` を使う。暗号文と利用者復旧スロットを含み、
+  端末スロットは除く。利用者が別に管理している復旧鍵を新しい端末で入力すれば、
+  `recover-backup` でオフライン復旧できる。鍵の入力と復号は新しい端末内で完結する。
+- `replace-recovery!` は端末スロットで現行版を開き、新規 DEK と差し替え後の復旧鍵で次版を
+  封緘する。呼び出し側は保存成功後に現行版の参照を更新する。
+  **復旧鍵を差し替えると、以前の鍵では現在の版を開けません。差し替え前に書き出した
+  バックアップは、以前の鍵で引き続き開けます。**
+- `aad-v1`（`rirekisho:<rid>`）は既存のローカル DEK で読み込める。新規保存と再保存は
+  `rirekisho:aad-v2:<rid>:<version>` で封緘する。新規 RID は CSPRNG で生成した小文字の
+  UUID v4 を使い、版を重ねても RID は維持する。インポートで RID を変える場合は旧 RID で
+  開いてから新 RID で封緘する。
+
+### Yataverse #581 との境界
+
+`{:get-object :put-object :exists?}` は従来通り。オブジェクト名は
+`rirekisho/<rid>/v<version>`。名前と固定 CID の対応は版ごとに作り、上書きを拒否する。
+暗号文（GCM tag を含む）はパディングなしの base64url 文字列として受け渡す。
+bytes plane はその UTF-8 バイト列を CID に結び、取得時に CID を照合した上で同じ文字列を返す。
+nonce と AAD の正本は端末の版マニフェストとし、8788 は非識別参照と監査・整合確認用の
+メタデータ（スロットの種類と版、ヘッダーを保存する場合はその固定 CID）を扱う。
+ヘッダーのバイト表現と CID 検証、最新参照の更新は 8788 接続時に確認する。
+
+Web / Tauri の本番暗号 provider、端末鍵保管、バックアップ / 差し替え操作、IPC 境界、
+8788 / bytes plane の実接続は後続。ここでは使い捨て鍵と AES-GCM でコア契約を検証する。
 
 ## 開発
 
@@ -149,11 +176,6 @@ kbb -M:lint
 - **quota は台帳ではない。** `remaining` は使用量カウンタを引数で要求する ——
   純粋な関数では二重使用を防げないので、カウンタを持たないまま『確認した』と言える
   経路を作らない。そのカウンタの実体はまだ無い。
-- **封筒を預かる面が動いていない。** kagi 側は object store（Storj / B2）と IPFS の
-  両方の `SealedBlockStore` を持ち、この repo は 4 関数を受け取れるが、それを実際に
-  配線して運用しているホストはまだ無い。
-- **鍵の保管をこの repo は決めない。** DEK をどこに置くか（kagi の compartment、
-  開示相手への grant envelope、本人の端末）は呼び出し側の責任のまま。
 - **ブラウザ側の署名が未配線。** `provenance` は注入で両対応だが、ページはまだ
   attestation を作らない（`kagi.crypto.noble` の Ed25519 を渡せば動く形にはなっている）。
 

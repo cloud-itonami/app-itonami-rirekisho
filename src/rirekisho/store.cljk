@@ -1,67 +1,115 @@
 (ns rirekisho.store
-  "封筒をどこに置くか。
-
-  `rirekisho.envelope` は封筒を**作る**が、置き場は持たない。ここがその口で、
-  `kagi.store/object-sealed-block-store` と**同じ 4 関数**
-  （`{:get-object :put-object :exists?}`、`storj.store/store-fns` が返す形）を受け取る。
-
-  ## なぜ kagi に依存しないのか
-
-  依存すると、この repo を fork した人が Storj も B2 も使わないのに kagi の依存木を
-  引くことになる。4 関数を受け取るだけなら、両方に依存するのは配線するアプリだけで済む
-  —— `storj.store` の ns docstring が明示している設計意図で、kagi 自身も同じ理由で
-  io-storj に依存していない。
-
-  ## 鍵は保存しない
-
-  `put!` は DEK を**返す**が、置き場には渡さない。封筒と DEK を同じ場所に置いたら
-  封緘の意味が消える。DEK をどこに保つか（kagi の compartment、開示相手への
-  grant envelope、ユーザーの手元）はこの ns の管轄外で、**受け取った側が決める**。
-  ここで既定の保存先を用意すると、その既定が『安全な置き場』だと読まれてしまう。"
+  "端末で履歴書を封緘し、オブジェクト置き場には暗号文だけを渡す。"
   (:require [rirekisho.envelope :as envelope]))
 
-(defn- object-key
-  "封筒 1 通が占める object の名前。版を含むので、1 キー = 1 版になる
-  （kagi 側の上書き拒否がこの前提の上に立っている）。"
-  [rid version]
+(def recovery-key-notice
+  "復旧鍵を差し替えると、以前の鍵では現在の版を開けません。差し替え前に書き出したバックアップは、以前の鍵で引き続き開けます。")
+
+(defn- object-key [rid version]
   (str "rirekisho/" rid "/v" version))
 
+(defn- slot-aad [aad kind]
+  (str aad ":wrap:v1:" (name kind)))
+
+(defn- crypto-call [f & args]
+  ;; Provider/parser errors can contain the input. Keep it out of caller logs.
+  (try
+    (apply f args)
+    (catch #?(:clj Exception :cljs :default) _
+      (throw (ex-info "Resume encryption or recovery failed" {})))))
+
 (defn put!
-  "履歴書を封緘して置く。→ `{:key :envelope :dek :version}`。
+  "新しい版を aad-v2 で封緘する。→ {:key :envelope :version}。
 
-  `seal-fn` は `[plaintext aad] -> {:dek :nonce :ciphertext}`
-  （= provider を部分適用した `kagi.crypto/seal-item`）。
+  暗号関数は同じ端末内で実行する。:seal-fn は [plaintext aad] を受け、
+  新しい 32-byte DEK と nonce/ciphertext を返す。:wrap-fn は
+  [kind dek aad] を受け、kind に対応するローカル鍵で DEK を包み、
+  nonce/ciphertext を返す。暗号は AES-256-GCM、96-bit nonce、128-bit tag。
+  nonce と暗号文（tag を含む）はパディングなしの base64url。
+  置き場には暗号文だけを渡し、封筒は端末側の版マニフェストに保持する。
+  :put-object は保存完了後に戻り、同じ版の上書きや保存失敗は例外にする。"
+  [{:keys [put-object]} {:keys [seal-fn wrap-fn]} {:keys [rid version]} rirekisho]
+  (when-not (and (fn? put-object) (fn? seal-fn) (fn? wrap-fn))
+    (throw (ex-info "Resume storage requires a writer and local seal/wrap functions" {})))
+  (let [{:keys [envelope dek]} (crypto-call envelope/seal seal-fn rid version rirekisho)
+        aad (:envelope/aad envelope)
+        wrap-slots (mapv (fn [kind]
+                           (let [{:keys [nonce ciphertext]}
+                                 (crypto-call wrap-fn kind dek (slot-aad aad kind))]
+                             {:wrap-slot/kind kind
+                              :wrap-slot/version 1
+                              :wrap-slot/nonce nonce
+                              :wrap-slot/ciphertext ciphertext}))
+                         [:device :user-recovery])
+        sealed (envelope/ensure-persistable! (assoc envelope :envelope/wrap-slots wrap-slots))
+        key (object-key rid version)]
+    (put-object key (:envelope/ciphertext sealed))
+    {:key key :envelope sealed :version version}))
 
-  **平文が置き場に渡らないことは、置く直前に検査する** ——
-  `envelope/ensure-persistable!` を通さない経路をここに作らない。"
-  [{:keys [put-object]} seal-fn {:keys [rid version]} rirekisho]
-  (when-not (fn? put-object)
-    (throw (ex-info "rirekisho.store/put! needs :put-object" {})))
-  (when-not (and (string? rid) (integer? version))
-    (throw (ex-info "put! needs a string :rid and an integer :version"
-                    {:rid rid :version version})))
-  (let [{:keys [envelope dek]} (envelope/seal seal-fn rid rirekisho)
-        k (object-key rid version)]
-    (envelope/ensure-persistable! envelope)
-    (put-object k (:envelope/ciphertext envelope))
-    {:key k :envelope envelope :dek dek :version version}))
+(defn- ensure-v2! [sealed]
+  (when-not (= 2 (:envelope/aad-version sealed))
+    (throw (ex-info "Recovery requires an aad-v2 resume envelope" {})))
+  (envelope/ensure-persistable! sealed))
+
+(defn- open-slot [{:keys [open-fn unwrap-fn]} kind sealed]
+  (let [{:keys [:wrap-slot/nonce :wrap-slot/ciphertext] :as slot}
+        (some #(when (= kind (:wrap-slot/kind %)) %) (:envelope/wrap-slots sealed))]
+    (when-not (and slot (fn? open-fn) (fn? unwrap-fn))
+      (throw (ex-info "Requested resume recovery slot is unavailable" {})))
+    (let [dek (crypto-call unwrap-fn kind nonce ciphertext
+                           (slot-aad (:envelope/aad sealed) kind))]
+      (crypto-call envelope/open open-fn dek sealed))))
 
 (defn get!
-  "置いた封筒を読み戻して開ける。→ 履歴書、無ければ nil。
+  "Read a resume version, or nil if its object is absent.
 
-  `open-fn` は `[dek nonce ciphertext aad] -> plaintext-string`。nonce は封筒側に
-  あるので、呼び出し側は `put!` が返した `:envelope` を保持しておく必要がある
-  ——暗号文だけを object store に置き、nonce/alg は封筒の metadata として
-  別に持つ設計なので、metadata を捨てると開けなくなる。"
-  [{:keys [get-object]} open-fn dek {:keys [:envelope/rid] :as envelope} version]
-  (when-not (fn? get-object)
-    (throw (ex-info "rirekisho.store/get! needs :get-object" {})))
-  (when-let [ciphertext (get-object (object-key rid version))]
-    (envelope/open open-fn dek (assoc envelope :envelope/ciphertext ciphertext))))
+  The four-argument path unwraps a selected aad-v2 slot on-device. :unwrap-fn
+  receives [kind nonce ciphertext aad] and returns the internal DEK; :open-fn
+  receives [dek nonce ciphertext aad]. The five-argument path reads legacy
+  aad-v1 records with the caller's existing in-process DEK."
+  ([{:keys [get-object]} crypto kind {:keys [:envelope/rid :envelope/version] :as sealed}]
+   (when-not (fn? get-object)
+     (throw (ex-info "Resume storage requires a reader" {})))
+   (ensure-v2! sealed)
+   (when-let [ciphertext (get-object (object-key rid version))]
+     (let [record (envelope/ensure-persistable! (assoc sealed :envelope/ciphertext ciphertext))]
+       (open-slot crypto kind record))))
+  ([{:keys [get-object]} open-fn dek {:keys [:envelope/rid :envelope/aad] :as sealed} version]
+   (when-not (and (fn? get-object)
+                  (nil? (:envelope/aad-version sealed))
+                  (= (str "rirekisho:" rid) aad))
+     (throw (ex-info "Expected a legacy aad-v1 envelope and reader" {})))
+   (when-let [ciphertext (get-object (object-key rid version))]
+     (crypto-call envelope/open open-fn dek
+                  (envelope/ensure-persistable! (assoc sealed :envelope/ciphertext ciphertext))))))
+
+(defn export-backup
+  "暗号文と利用者復旧スロットを含む、単体で持ち出せる封筒。"
+  [sealed]
+  (ensure-v2! sealed)
+  (assoc sealed :envelope/wrap-slots
+         (filterv #(= :user-recovery (:wrap-slot/kind %)) (:envelope/wrap-slots sealed))))
+
+(defn recover-backup
+  "別端末のローカル復旧鍵でバックアップを開く。ストアとネットワークは不要。"
+  [crypto backup]
+  (ensure-v2! backup)
+  (open-slot crypto :user-recovery backup))
+
+(defn replace-recovery!
+  "端末スロットで開き、差し替え先のローカル鍵と新規 DEK で次版を封緘する。
+  呼び出し側は成功後に新しい版を現行として記録する。"
+  [fns current-crypto replacement-crypto current-envelope]
+  (ensure-v2! current-envelope)
+  (let [{:keys [:envelope/rid :envelope/version]} current-envelope
+        next-version (inc version)]
+    (when-not (envelope/valid-identity? rid next-version)
+      (throw (ex-info "Resume version cannot be advanced" {})))
+    (let [rirekisho (open-slot current-crypto :device current-envelope)]
+      (put! fns replacement-crypto {:rid rid :version next-version} rirekisho))))
 
 (defn stored?
-  "この版が置き場にあるか。`exists?` という名前にしないのは `cljs.core/exists?` を
-  隠すため —— core の同名 var を上書きすると、この ns を読む人が別物を呼ぶ。"
+  "この版が置き場にあるか。"
   [fns rid version]
   (let [f (:exists? fns)]
     (boolean (when f (f (object-key rid version))))))
