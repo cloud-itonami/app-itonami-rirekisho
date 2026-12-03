@@ -21,7 +21,8 @@
   JS に書き直すと検証が 2 実装になり、片方だけ直された瞬間に嘘になる
   (inkan が組版で同じ判断をしている — ADR-2607301300 §6)。"
   (:require [jp-go-dds.core :as dds]
-            [jp-go-dds.page :as dds-page]))
+            [jp-go-dds.page :as dds-page]
+            [rirekisho.store :as store]))
 
 (def ^:private site-title "履歴書をつくる — 厚生労働省 様式例(2021)")
 
@@ -160,7 +161,8 @@
      [:p {:class "rk-lead"}
       "厚生労働省「新たな履歴書の様式例」(2021 年 4 月 16 日) に沿った履歴書を作り、"
       "そのまま印刷または PDF 保存できます。"]
-     (privacy-banner))]
+     (privacy-banner)
+     [:p {:class "rk-note"} "暗号化バックアップを利用する場合のご案内。 " store/recovery-key-notice])]
 
    [:main {:class "rk-main"}
     (dds/container

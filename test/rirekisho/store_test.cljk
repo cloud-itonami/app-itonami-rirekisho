@@ -1,80 +1,178 @@
 (ns rirekisho.store-test
-  (:require [kotoba.lang.text :as str]
-            [kotoba.test :refer [deftest is testing]]
-            [rirekisho.store :as store]))
+  (:require [kotoba.lang.edn :as edn]
+            [kotoba.lang.text :as str]
+            [kotoba.test :refer [deftest is]]
+            [rirekisho.envelope :as envelope]
+            [rirekisho.store :as store]
+            #?(:cljs ["node:crypto" :as crypto]))
+  #?(:clj (:import [java.nio.charset StandardCharsets]
+                   [java.security SecureRandom]
+                   [java.util Base64]
+                   [javax.crypto Cipher]
+                   [javax.crypto.spec GCMParameterSpec SecretKeySpec])))
 
+(def ^:private rid "72c2e487-a5b1-4d8c-8c58-551741ca39fe")
 (def ^:private resume
-  {:name "川崎 純" :name-kana "かわさき じゅん" :address "東京都…"})
+  {:name "Synthetic Recovery Fixture" :address "Offline Fixture Address"})
 
-(defn- fake-object-store []
-  (let [a (atom {})]
-    {:objects a
-     :fns {:get-object (fn [k] (get @a k))
-           :put-object (fn [k v] (swap! a assoc k v) {:status 200})
-           :exists? (fn [k] (contains? @a k))}}))
+(defn- memory-store []
+  (let [objects (atom {})]
+    {:objects objects
+     :fns {:get-object (fn [k] (get @objects k))
+           :put-object (fn [k v]
+                         (swap! objects
+                                (fn [items]
+                                  (when (contains? items k)
+                                    (throw (ex-info "Version already exists" {})))
+                                  (assoc items k v))))
+           :exists? (fn [k] (contains? @objects k))}}))
 
-(defn- fake-seal [plaintext aad]
-  {:dek "DEK" :nonce "NONCE" :ciphertext (str "enc(" aad "):" plaintext)})
+(defn- random-bytes [length]
+  #?(:clj (let [data (byte-array length)]
+            (.nextBytes (SecureRandom.) data)
+            data)
+     :cljs (crypto/randomBytes length)))
 
-(defn- fake-open [_dek _nonce ciphertext aad]
-  (subs ciphertext (count (str "enc(" aad "):"))))
+(defn- encode [bytes]
+  #?(:clj (.encodeToString (.withoutPadding (Base64/getUrlEncoder)) bytes)
+     :cljs (.toString bytes "base64url")))
 
-(deftest a-sealed-resume-round-trips-through-an-object-store
-  (let [{:keys [fns]} (fake-object-store)
-        {:keys [envelope dek key version]}
-        (store/put! fns fake-seal {:rid "rid:zRESUME" :version 1} resume)]
-    (is (= "rirekisho/rid:zRESUME/v1" key))
-    (is (= 1 version))
-    (is (= resume (store/get! fns fake-open dek envelope 1)))))
+(defn- decode [text]
+  #?(:clj (.decode (Base64/getUrlDecoder) ^String text)
+     :cljs (js/Buffer.from text "base64url")))
 
-(deftest the-store-receives-the-ciphertext-field-and-nothing-else
-  ;; 「平文が現れない」を fake の暗号に対して assert しても意味が無い（fake は
-  ;; 平文をそのまま含む）。それは cipher の性質で、実 provider 相手に kagi 側が
-  ;; 見ている。この ns が責任を持つのは **何を置き場に渡したか** の方なので、
-  ;; そちらを assert する。
-  (let [{:keys [objects fns]} (fake-object-store)
-        {:keys [envelope dek]}
-        (store/put! fns fake-seal {:rid "rid:zRESUME" :version 1} resume)]
-    (testing "置いたのは封筒の :envelope/ciphertext そのもの"
-      (is (= (:envelope/ciphertext envelope) (val (first @objects)))))
-    (testing "nonce も alg も鍵も置き場には渡っていない"
-      (is (not-any? #(str/includes? % (:envelope/nonce envelope)) (vals @objects)))
-      (is (not-any? #(str/includes? % dek) (vals @objects))))))
+(defn- utf8 [text]
+  #?(:clj (.getBytes ^String text StandardCharsets/UTF_8)
+     :cljs (js/Buffer.from text "utf8")))
 
-(deftest the-dek-is-returned-but-never-stored
-  (let [{:keys [objects fns]} (fake-object-store)
-        {:keys [dek]} (store/put! fns fake-seal {:rid "rid:zRESUME" :version 1} resume)]
-    (testing "呼び出し側は DEK を受け取る（どこに保つかは呼び出し側が決める）"
-      (is (= "DEK" dek)))
-    (is (= 1 (count @objects)))))
+(defn- utf8-text [bytes]
+  #?(:clj (String. ^bytes bytes StandardCharsets/UTF_8)
+     :cljs (.toString bytes "utf8")))
 
-(deftest each-version-takes-its-own-key
-  (testing "1 キー = 1 版。kagi 側の上書き拒否はこの前提の上に立っている"
-    (let [{:keys [objects fns]} (fake-object-store)]
-      (store/put! fns fake-seal {:rid "rid:zRESUME" :version 1} resume)
-      (store/put! fns fake-seal {:rid "rid:zRESUME" :version 2}
-                  (assoc resume :self-pr "追記"))
-      (is (= #{"rirekisho/rid:zRESUME/v1" "rirekisho/rid:zRESUME/v2"}
-             (set (keys @objects)))))))
+#?(:clj
+   (defn- jca-gcm [mode key nonce aad input]
+     (let [cipher (Cipher/getInstance "AES/GCM/NoPadding")]
+       (.init cipher mode (SecretKeySpec. key "AES") (GCMParameterSpec. 128 nonce))
+       (.updateAAD cipher (utf8 aad))
+       (.doFinal cipher ^bytes input))))
 
-(deftest a-missing-version-is-nil
-  (let [{:keys [fns]} (fake-object-store)]
-    (is (nil? (store/get! fns fake-open "DEK"
-                          {:envelope/rid "rid:zRESUME" :envelope/aad "rirekisho:rid:zRESUME"}
-                          9)))))
+(defn- encrypt [key plaintext aad]
+  (let [nonce (random-bytes 12)
+        ciphertext
+        #?(:clj (jca-gcm Cipher/ENCRYPT_MODE key nonce aad plaintext)
+           :cljs (let [cipher (crypto/createCipheriv "aes-256-gcm" key nonce)]
+                   (.setAAD cipher (utf8 aad))
+                   (js/Buffer.concat #js [(.update cipher plaintext)
+                                          (.final cipher)
+                                          (.getAuthTag cipher)])))]
+    {:nonce (encode nonce) :ciphertext (encode ciphertext)}))
 
-(deftest exists-reports-per-version
-  (let [{:keys [fns]} (fake-object-store)]
-    (store/put! fns fake-seal {:rid "rid:zRESUME" :version 1} resume)
-    (is (true? (store/stored? fns "rid:zRESUME" 1)))
-    (is (false? (store/stored? fns "rid:zRESUME" 2)))))
+(defn- decrypt [key nonce ciphertext aad]
+  (let [iv (decode nonce)
+        input (decode ciphertext)]
+    #?(:clj (jca-gcm Cipher/DECRYPT_MODE key iv aad input)
+       :cljs (let [cipher (crypto/createDecipheriv "aes-256-gcm" key iv)]
+               (.setAAD cipher (utf8 aad))
+               (.setAuthTag cipher (.subarray input -16))
+               (js/Buffer.concat #js [(.update cipher (.subarray input 0 -16))
+                                      (.final cipher)])))))
 
-(deftest a-store-without-a-writer-is-refused
-  (is (thrown? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
-               (store/put! {} fake-seal {:rid "r" :version 1} resume))))
+(defn- adapter [keys]
+  {:seal-fn (fn [plaintext aad]
+              (let [dek (random-bytes 32)]
+                (assoc (encrypt dek (utf8 plaintext) aad) :dek dek)))
+   :open-fn (fn [dek nonce ciphertext aad]
+              (utf8-text (decrypt dek nonce ciphertext aad)))
+   :wrap-fn (fn [kind dek aad] (encrypt (get keys kind) dek aad))
+   :unwrap-fn (fn [kind nonce ciphertext aad] (decrypt (get keys kind) nonce ciphertext aad))})
 
-(deftest a-version-must-be-an-integer
-  (testing "版が文字列だと key が黙って別物になり、上書き拒否も効かなくなる"
-    (is (thrown? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
-                 (store/put! (:fns (fake-object-store)) fake-seal
-                             {:rid "r" :version "1"} resume)))))
+(defn- saved-resume [fns crypto version]
+  (store/put! fns crypto {:rid rid :version version} resume))
+
+(deftest offline-cross-device-recovery
+  (let [{:keys [fns]} (memory-store)
+        recovery-key (random-bytes 32)
+        device-a (adapter {:device (random-bytes 32) :user-recovery recovery-key})
+        unrelated-device (adapter {:device (random-bytes 32)})
+        recovery-only (adapter {:user-recovery recovery-key})
+        sealed (:envelope (saved-resume fns device-a 1))
+        backup (edn/read-string (pr-str (store/export-backup sealed)))]
+    (is (= [:user-recovery] (mapv :wrap-slot/kind (:envelope/wrap-slots backup))))
+    (is (= resume (store/get! fns device-a :device sealed)))
+    (is (thrown? #?(:clj Exception :cljs js/Error) (store/get! fns unrelated-device :device sealed)))
+    (is (= resume (store/recover-backup recovery-only backup)))
+    (is (thrown? #?(:clj Exception :cljs js/Error)
+                 (store/recover-backup (adapter {:user-recovery (random-bytes 32)}) backup)))))
+
+(deftest replacement-rejects-the-old-key-and-preserves-older-backups
+  (let [{:keys [fns]} (memory-store)
+        device-key (random-bytes 32)
+        old (adapter {:device device-key :user-recovery (random-bytes 32)})
+        replacement (adapter {:device device-key :user-recovery (random-bytes 32)})
+        previous (:envelope (saved-resume fns old 1))
+        archived (edn/read-string (pr-str (store/export-backup previous)))
+        current (:envelope (store/replace-recovery! fns old replacement previous))
+        current-backup (store/export-backup current)
+        old-slot (first (:envelope/wrap-slots archived))
+        previous-dek ((:unwrap-fn old) :user-recovery
+                      (:wrap-slot/nonce old-slot) (:wrap-slot/ciphertext old-slot)
+                      (str (:envelope/aad archived) ":wrap:v1:user-recovery"))]
+    (is (= 2 (:envelope/version current)))
+    (is (thrown? #?(:clj Exception :cljs js/Error)
+                 (envelope/open (:open-fn old) previous-dek current)))
+    (is (thrown? #?(:clj Exception :cljs js/Error) (store/get! fns old :user-recovery current)))
+    (is (= resume (store/recover-backup replacement current-backup)))
+    (is (= resume (store/recover-backup old archived)))
+    (is (thrown? #?(:clj Exception :cljs js/Error)
+                 (store/recover-backup old (assoc current-backup :envelope/wrap-slots [old-slot]))))
+    (is (thrown? #?(:clj Exception :cljs js/Error)
+                 (store/replace-recovery! fns old replacement previous)))))
+
+(deftest plaintext-is-absent-from-return-values-and-egress
+  (let [{:keys [objects fns]} (memory-store)
+        device-key (random-bytes 32)
+        recovery-key (random-bytes 32)
+        dek (random-bytes 32)
+        crypto (assoc (adapter {:device device-key :user-recovery recovery-key})
+                      :seal-fn (fn [plaintext aad]
+                                 (assoc (encrypt dek (utf8 plaintext) aad) :dek dek)))
+        result (atom nil)
+        out (with-out-str (reset! result (saved-resume fns crypto 1))
+                          (store/recover-backup crypto (store/export-backup (:envelope @result))))
+        {:keys [envelope key]} @result
+        surfaces (pr-str [@result @objects (store/export-backup envelope) out])
+        secrets (concat (vals resume) (map encode [dek device-key recovery-key]))]
+    (is (= #{:key :envelope :version} (set (keys @result))))
+    (is (= {key (:envelope/ciphertext envelope)} @objects))
+    (is (empty? out))
+    (is (not-any? #(str/includes? surfaces %) secrets))
+    (is (not (envelope/persistable? (assoc-in envelope [:envelope/wrap-slots 1 :key] recovery-key))))
+    (let [failure (try
+                    (saved-resume fns (assoc crypto :wrap-fn (fn [& _]
+                                                              (throw (ex-info (encode dek) {:key dek})))) 2)
+                    (catch #?(:clj Exception :cljs :default) error error))]
+      (is (= {} (ex-data failure)))
+      (is (nil? (ex-cause failure)))
+      (is (= "Resume encryption or recovery failed" (ex-message failure)))
+      (is (false? (store/stored? fns rid 2))))))
+
+(deftest legacy-aad-is-readable-and-new-writes-bind-identity-and-version
+  (let [{:keys [fns]} (memory-store)
+        crypto (adapter {:device (random-bytes 32) :user-recovery (random-bytes 32)})
+        legacy-rid "rid:previously-supported"
+        {legacy :envelope dek :dek} (envelope/seal (:seal-fn crypto) legacy-rid resume)
+        current (:envelope (saved-resume fns crypto 2))]
+    ((:put-object fns) (str "rirekisho/" legacy-rid "/v1") (:envelope/ciphertext legacy))
+    (is (= resume (store/get! fns (:open-fn crypto) dek legacy 1)))
+    (is (nil? (store/get! fns (:open-fn crypto) dek legacy 9)))
+    (is (= (str "rirekisho:aad-v2:" rid ":2") (:envelope/aad current)))
+    (is (thrown? #?(:clj Exception :cljs js/Error)
+                 (store/recover-backup crypto (assoc current :envelope/version 3))))
+    (is (thrown? #?(:clj Exception :cljs js/Error)
+                 (store/get! fns (:open-fn crypto) dek current 2)))
+    (is (thrown? #?(:clj Exception :cljs js/Error)
+                 (store/put! fns crypto {:rid legacy-rid :version 3} resume)))
+    (is (thrown? #?(:clj Exception :cljs js/Error) (saved-resume fns crypto "3")))
+    (is (thrown? #?(:clj Exception :cljs js/Error) (saved-resume {} crypto 3)))
+    (is (true? (store/stored? fns rid 2)))
+    (is (false? (store/stored? fns rid 3)))))

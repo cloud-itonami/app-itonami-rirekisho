@@ -9,8 +9,8 @@
   `\"signal:v1:\" + 平文` を書けば通ってしまう。
 
   ここでは封筒を作れる関数を `seal` 1 本に絞り、`seal` は必ず注入された
-  `kagi.crypto/Provider` を通す。`persistable?` は「プレフィックスが付いているか」
-  ではなく「**この値が seal の出力そのものか**」を見る。
+  暗号 provider を通す。`persistable?` は永続化時のフィールドを検査し、暗号化と
+  認証は provider が担う。
 
   ## 依存の向き
 
@@ -20,10 +20,25 @@
   (:require [kotoba.lang.edn :as edn]
             [rirekisho.model :as model]))
 
-(def envelope-keys
+(def ^:private legacy-keys
   #{:envelope/rid :envelope/nonce :envelope/ciphertext :envelope/alg :envelope/aad})
 
+(def envelope-keys
+  (into legacy-keys [:envelope/aad-version :envelope/version :envelope/wrap-slots]))
+
 (def alg "kagi/aes-256-gcm/v1")
+(def recovery-alg "aes-256-gcm/v1")
+
+(defn valid-identity? [rid version]
+  (and (string? rid)
+       (boolean (re-matches #"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}" rid))
+       (integer? version)
+       (<= 1 version 9007199254740991)))
+
+(defn aad-v2 [rid version]
+  (when-not (valid-identity? rid version)
+    (throw (ex-info "Invalid resume identity or version" {})))
+  (str "rirekisho:aad-v2:" rid ":" version))
 
 (defn seal
   "履歴書 → 封筒。**平文はここから先に出ない。**
@@ -31,15 +46,27 @@
   `seal-fn` は `[plaintext aad] -> {:dek :nonce :ciphertext}`(= `kagi.crypto/seal-item`
   に provider を部分適用したもの)。DEK は封筒に入れず別に返す —— 封筒と DEK を
   同じ map で返すと、うっかり丸ごと永続化した時に封緘の意味が無くなる。"
-  [seal-fn rid rirekisho]
-  (let [aad (str "rirekisho:" rid)
-        {:keys [dek nonce ciphertext]} (seal-fn (pr-str rirekisho) aad)]
-    {:envelope {:envelope/rid rid
-                :envelope/nonce nonce
-                :envelope/ciphertext ciphertext
-                :envelope/alg alg
-                :envelope/aad aad}
-     :dek dek}))
+  ([seal-fn rid rirekisho]
+   ;; Existing low-level disclosure contract. Storage writes use the versioned arity.
+   (let [aad (str "rirekisho:" rid)
+         {:keys [dek nonce ciphertext]} (seal-fn (pr-str rirekisho) aad)]
+     {:envelope {:envelope/rid rid
+                 :envelope/nonce nonce
+                 :envelope/ciphertext ciphertext
+                 :envelope/alg alg
+                 :envelope/aad aad}
+      :dek dek}))
+  ([seal-fn rid version rirekisho]
+   (let [aad (aad-v2 rid version)
+         {:keys [dek nonce ciphertext]} (seal-fn (pr-str rirekisho) aad)]
+     {:envelope {:envelope/rid rid
+                 :envelope/version version
+                 :envelope/nonce nonce
+                 :envelope/ciphertext ciphertext
+                 :envelope/alg recovery-alg
+                 :envelope/aad aad
+                 :envelope/aad-version 2}
+      :dek dek})))
 
 (defn open
   "封筒 → 履歴書。`open-fn` は `[dek nonce ciphertext aad] -> plaintext-string`。
@@ -60,6 +87,33 @@
     (into #{} (filter model/identifying-fields) (keys v))
     #{}))
 
+(def ^:private slot-keys
+  #{:wrap-slot/kind :wrap-slot/version :wrap-slot/nonce :wrap-slot/ciphertext})
+
+(defn- encoded? [value pattern]
+  (and (string? value) (boolean (re-matches pattern value))))
+
+(defn- valid-slot? [slot]
+  (and (map? slot)
+       (= slot-keys (set (keys slot)))
+       (#{:device :user-recovery} (:wrap-slot/kind slot))
+       (= 1 (:wrap-slot/version slot))
+       (encoded? (:wrap-slot/nonce slot) #"[A-Za-z0-9_-]{16}")
+       (encoded? (:wrap-slot/ciphertext slot) #"[A-Za-z0-9_-]{64}")))
+
+(defn- valid-v2? [{:keys [:envelope/rid :envelope/version :envelope/alg
+                          :envelope/aad :envelope/nonce :envelope/ciphertext
+                          :envelope/wrap-slots] :as value}]
+  (and (= envelope-keys (set (keys value)))
+       (= recovery-alg alg)
+       (valid-identity? rid version)
+       (= (aad-v2 rid version) aad)
+       (encoded? nonce #"[A-Za-z0-9_-]{16}")
+       (encoded? ciphertext #"[A-Za-z0-9_-]{22,}")
+       (vector? wrap-slots)
+       (#{[:device :user-recovery] [:user-recovery]} (mapv :wrap-slot/kind wrap-slots))
+       (every? valid-slot? wrap-slots)))
+
 (defn persistable?
   "この値を store へ書いてよいか。
 
@@ -69,14 +123,14 @@
   [v]
   (and (map? v)
        (empty? (leaks v))
-       (every? envelope-keys (keys v))
-       (contains? v :envelope/ciphertext)))
+       (if (contains? v :envelope/aad-version)
+         (and (= 2 (:envelope/aad-version v)) (valid-v2? v))
+         (and (every? legacy-keys (keys v))
+              (contains? v :envelope/ciphertext)))))
 
 (defn ensure-persistable!
   "書き込み直前の関門。通らなければ throw。"
   [v]
   (when-not (persistable? v)
-    (throw (ex-info "封緘されていない値を永続化しようとした"
-                    {:leaks (leaks v)
-                     :unexpected-keys (into #{} (remove envelope-keys) (keys v))})))
+    (throw (ex-info "封緘されていない値を永続化しようとした" {})))
   v)
