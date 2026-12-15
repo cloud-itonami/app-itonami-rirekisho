@@ -1,0 +1,2086 @@
+{
+  "actionTypes": {
+    "allocate-quota": {
+      "apiName": "allocate-quota",
+      "description": "Allocate a new quota for cohort projection derivation against a specific envelope.",
+      "displayName": "クォータ配分",
+      "operations": [
+        {
+          "objectTypeApiName": "QuotaAllocation",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "currentUsage": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CurrentUsage",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "envelopeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EnvelopeId",
+          "required": false,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "kAnonymityThreshold": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "KAnonymityThreshold",
+          "required": true,
+          "typeClasses": []
+        },
+        "maxProjections": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "MaxProjections",
+          "required": true,
+          "typeClasses": []
+        },
+        "quotaId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "QuotaId",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.allocate-quota",
+      "status": "ACTIVE"
+    },
+    "append-provenance-step": {
+      "apiName": "append-provenance-step",
+      "description": "Append a new transformation step to the provenance chain, linking source envelope to derived projection.",
+      "displayName": "来歴ステップ追加",
+      "operations": [
+        {
+          "objectTypeApiName": "ProvenanceChain",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "chainId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChainId",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "envelopeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EnvelopeId",
+          "required": false,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "sourceEnvelopeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceEnvelopeId",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetProjectionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetProjectionId",
+          "required": true,
+          "typeClasses": []
+        },
+        "transformStep": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TransformStep",
+          "required": true,
+          "typeClasses": []
+        },
+        "transformType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TransformType",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.append-provenance-step",
+      "status": "ACTIVE"
+    },
+    "derive-cohort-projection": {
+      "apiName": "derive-cohort-projection",
+      "description": "Derive a non-PII cohort projection from an envelope, enforcing k-anonymity thresholds and quota limits.",
+      "displayName": "コホート射影導出",
+      "operations": [
+        {
+          "objectTypeApiName": "CohortProjection",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "countryCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CountryCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "envelopeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EnvelopeId",
+          "required": false,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "iscoCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "IscoCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "projectionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProjectionId",
+          "required": true,
+          "typeClasses": []
+        },
+        "seniorityLevel": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SeniorityLevel",
+          "required": true,
+          "typeClasses": []
+        },
+        "skillCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SkillCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.derive-cohort-projection",
+      "status": "ACTIVE"
+    },
+    "record-disclosure-event": {
+      "apiName": "record-disclosure-event",
+      "description": "Record an access attempt on an envelope surface, capturing outcome and authorization status.",
+      "displayName": "開示記録",
+      "operations": [
+        {
+          "objectTypeApiName": "DisclosureRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "accessOutcome": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AccessOutcome",
+          "required": true,
+          "typeClasses": []
+        },
+        "accessedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AccessedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "disclosureId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DisclosureId",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "envelopeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EnvelopeId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isAuthorized": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsAuthorized",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.record-disclosure-event",
+      "status": "ACTIVE"
+    },
+    "seal-rirekisho-envelope": {
+      "apiName": "seal-rirekisho-envelope",
+      "description": "Seal a new resume envelope using the injected seal-fn, making personal data structurally unreadable to operators.",
+      "displayName": "封筒封入",
+      "operations": [
+        {
+          "objectTypeApiName": "RirekishoEnvelope",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "envelopeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EnvelopeId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "formVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FormVersion",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isSealed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSealed",
+          "required": true,
+          "typeClasses": []
+        },
+        "sealFingerprint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SealFingerprint",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.seal-rirekisho-envelope",
+      "status": "ACTIVE"
+    }
+  },
+  "actionTypesFullMetadata": {},
+  "interfaceTypes": {
+    "DomainGovernedArtifact": {
+      "allExtendsInterfaces": [],
+      "allLinks": {},
+      "allProperties": {
+        "egressPermitted": {
+          "apiName": "egressPermitted",
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
+          "displayName": "Egress Permitted",
+          "required": false,
+          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "typeClasses": []
+        },
+        "executionMode": {
+          "apiName": "executionMode",
+          "dataType": {
+            "type": "string"
+          },
+          "description": "Palantir OSDK governed execution mode.",
+          "displayName": "Execution Mode",
+          "required": false,
+          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "apiName": "governanceStatus",
+          "dataType": {
+            "type": "string"
+          },
+          "description": "Fail-closed OSDK governance state.",
+          "displayName": "Governance Status",
+          "required": false,
+          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "apiName": "validationDigest",
+          "dataType": {
+            "type": "string"
+          },
+          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+          "displayName": "Validation Digest",
+          "required": false,
+          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "typeClasses": []
+        }
+      },
+      "allPropertiesV2": {},
+      "apiName": "DomainGovernedArtifact",
+      "description": "Common governed interface for cloud-itonami/app-itonami-rirekisho under ADR-2608130100 and ADR-0093.",
+      "displayName": "DomainGovernedArtifact",
+      "extendsInterfaces": [],
+      "implementedByObjectTypes": [],
+      "links": {},
+      "properties": {
+        "egressPermitted": {
+          "apiName": "egressPermitted",
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
+          "displayName": "Egress Permitted",
+          "required": false,
+          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "typeClasses": []
+        },
+        "executionMode": {
+          "apiName": "executionMode",
+          "dataType": {
+            "type": "string"
+          },
+          "description": "Palantir OSDK governed execution mode.",
+          "displayName": "Execution Mode",
+          "required": false,
+          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "apiName": "governanceStatus",
+          "dataType": {
+            "type": "string"
+          },
+          "description": "Fail-closed OSDK governance state.",
+          "displayName": "Governance Status",
+          "required": false,
+          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "apiName": "validationDigest",
+          "dataType": {
+            "type": "string"
+          },
+          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+          "displayName": "Validation Digest",
+          "required": false,
+          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "typeClasses": []
+        }
+      },
+      "propertiesV2": {},
+      "rid": "ri.interface.DomainGovernedArtifact"
+    }
+  },
+  "objectTypes": {
+    "CohortProjection": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "sourceEnvelope",
+          "cardinality": "ONE",
+          "displayName": "sourceEnvelope",
+          "foreignKeyPropertyApiName": "envelopeId",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-yields-cohort-projection.CohortProjection",
+          "objectTypeApiName": "RirekishoEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "CohortProjection",
+        "datasources": [],
+        "description": "Non-PII projection of resume data for operator-visible analytics. Contains ISCO-08 occupation codes, country, seniority level, skill sets, and aggregate counts — zero personally id",
+        "displayName": "コホート射影",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "projectionId",
+        "properties": {
+          "countryCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CountryCode",
+            "rid": "ri.CohortProjection.countryCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.CohortProjection.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.CohortProjection.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "envelopeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EnvelopeId",
+            "rid": "ri.CohortProjection.envelopeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.CohortProjection.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.CohortProjection.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "iscoCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "IscoCode",
+            "rid": "ri.CohortProjection.iscoCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "projectionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProjectionId",
+            "rid": "ri.CohortProjection.projectionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "seniorityLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SeniorityLevel",
+            "rid": "ri.CohortProjection.seniorityLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "skillCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SkillCount",
+            "rid": "ri.CohortProjection.skillCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.CohortProjection.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.CohortProjection.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.CohortProjection",
+        "status": "ACTIVE",
+        "titleProperty": "projectionId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "DisclosureRecord": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "targetEnvelope",
+          "cardinality": "ONE",
+          "displayName": "targetEnvelope",
+          "foreignKeyPropertyApiName": "envelopeId",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-has-disclosure.DisclosureRecord",
+          "objectTypeApiName": "RirekishoEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "DisclosureRecord",
+        "datasources": [],
+        "description": "An immutable audit record of when and by whom (if anyone) a disclosure event occurred on the envelope surface. Tracks access attempts and their outcomes.",
+        "displayName": "開示記録",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "disclosureId",
+        "properties": {
+          "accessOutcome": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AccessOutcome",
+            "rid": "ri.DisclosureRecord.accessOutcome",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "accessedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AccessedAt",
+            "rid": "ri.DisclosureRecord.accessedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.DisclosureRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "disclosureId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DisclosureId",
+            "rid": "ri.DisclosureRecord.disclosureId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.DisclosureRecord.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "envelopeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EnvelopeId",
+            "rid": "ri.DisclosureRecord.envelopeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.DisclosureRecord.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.DisclosureRecord.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isAuthorized": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsAuthorized",
+            "rid": "ri.DisclosureRecord.isAuthorized",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.DisclosureRecord.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.DisclosureRecord.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.DisclosureRecord",
+        "status": "ACTIVE",
+        "titleProperty": "disclosureId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "ProvenanceChain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "sourceEnvelope",
+          "cardinality": "ONE",
+          "displayName": "sourceEnvelope",
+          "foreignKeyPropertyApiName": "envelopeId",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-feeds-provenance.ProvenanceChain",
+          "objectTypeApiName": "RirekishoEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "ProvenanceChain",
+        "datasources": [],
+        "description": "A provenance chain linking data transformations from source envelope through cohort projection, ensuring traceability without exposing PII.",
+        "displayName": "来歴チェーン",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "chainId",
+        "properties": {
+          "chainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChainId",
+            "rid": "ri.ProvenanceChain.chainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ProvenanceChain.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.ProvenanceChain.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "envelopeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EnvelopeId",
+            "rid": "ri.ProvenanceChain.envelopeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.ProvenanceChain.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.ProvenanceChain.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceEnvelopeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceEnvelopeId",
+            "rid": "ri.ProvenanceChain.sourceEnvelopeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetProjectionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetProjectionId",
+            "rid": "ri.ProvenanceChain.targetProjectionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transformStep": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TransformStep",
+            "rid": "ri.ProvenanceChain.transformStep",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transformType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TransformType",
+            "rid": "ri.ProvenanceChain.transformType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.ProvenanceChain.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.ProvenanceChain.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.ProvenanceChain",
+        "status": "ACTIVE",
+        "titleProperty": "chainId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "QuotaAllocation": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "governingEnvelope",
+          "cardinality": "ONE",
+          "displayName": "governingEnvelope",
+          "foreignKeyPropertyApiName": "envelopeId",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-governs-quota.QuotaAllocation",
+          "objectTypeApiName": "RirekishoEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "QuotaAllocation",
+        "datasources": [],
+        "description": "A quota allocation record governing how many cohort projections may be derived from a given envelope, enforcing k-anonymity thresholds.",
+        "displayName": "クォータ配分",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "quotaId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.QuotaAllocation.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentUsage": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CurrentUsage",
+            "rid": "ri.QuotaAllocation.currentUsage",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.QuotaAllocation.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "envelopeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EnvelopeId",
+            "rid": "ri.QuotaAllocation.envelopeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.QuotaAllocation.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.QuotaAllocation.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kAnonymityThreshold": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "KAnonymityThreshold",
+            "rid": "ri.QuotaAllocation.kAnonymityThreshold",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "maxProjections": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "MaxProjections",
+            "rid": "ri.QuotaAllocation.maxProjections",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "quotaId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "QuotaId",
+            "rid": "ri.QuotaAllocation.quotaId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.QuotaAllocation.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.QuotaAllocation.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.QuotaAllocation",
+        "status": "ACTIVE",
+        "titleProperty": "quotaId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "RirekishoEnvelope": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "workHistoryEntries",
+          "cardinality": "MANY",
+          "displayName": "workHistoryEntries",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-contains-shokureki.ShokurekiEntry",
+          "objectTypeApiName": "ShokurekiEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "cohortProjections",
+          "cardinality": "MANY",
+          "displayName": "cohortProjections",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-yields-cohort-projection.CohortProjection",
+          "objectTypeApiName": "CohortProjection",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "quotaAllocations",
+          "cardinality": "MANY",
+          "displayName": "quotaAllocations",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-governs-quota.QuotaAllocation",
+          "objectTypeApiName": "QuotaAllocation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "disclosureRecords",
+          "cardinality": "MANY",
+          "displayName": "disclosureRecords",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-has-disclosure.DisclosureRecord",
+          "objectTypeApiName": "DisclosureRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "provenanceChains",
+          "cardinality": "MANY",
+          "displayName": "provenanceChains",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-feeds-provenance.ProvenanceChain",
+          "objectTypeApiName": "ProvenanceChain",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "RirekishoEnvelope",
+        "datasources": [],
+        "description": "The encrypted resume envelope containing personal identity data (name, DOB, address, education history). Structurally unreadable by operators — only the data owner can decrypt via",
+        "displayName": "履歴書封筒",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "envelopeId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.RirekishoEnvelope.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.RirekishoEnvelope.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "envelopeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EnvelopeId",
+            "rid": "ri.RirekishoEnvelope.envelopeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.RirekishoEnvelope.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "formVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FormVersion",
+            "rid": "ri.RirekishoEnvelope.formVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.RirekishoEnvelope.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isSealed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSealed",
+            "rid": "ri.RirekishoEnvelope.isSealed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sealFingerprint": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SealFingerprint",
+            "rid": "ri.RirekishoEnvelope.sealFingerprint",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.RirekishoEnvelope.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.RirekishoEnvelope.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.RirekishoEnvelope",
+        "status": "ACTIVE",
+        "titleProperty": "envelopeId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "ShokurekiEntry": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "parentEnvelope",
+          "cardinality": "ONE",
+          "displayName": "parentEnvelope",
+          "foreignKeyPropertyApiName": "envelopeId",
+          "linkTypeRid": "ri.RirekishoEnvelope.envelope-contains-shokureki.ShokurekiEntry",
+          "objectTypeApiName": "RirekishoEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "ShokurekiEntry",
+        "datasources": [],
+        "description": "A single work-history entry within the resume, containing employer, role, period, and responsibilities. Part of the encrypted envelope surface.",
+        "displayName": "職歴エントリ",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entryId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ShokurekiEntry.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.ShokurekiEntry.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "employerName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EmployerName",
+            "rid": "ri.ShokurekiEntry.employerName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "endMonth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EndMonth",
+            "rid": "ri.ShokurekiEntry.endMonth",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "endYear": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EndYear",
+            "rid": "ri.ShokurekiEntry.endYear",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntryId",
+            "rid": "ri.ShokurekiEntry.entryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "envelopeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EnvelopeId",
+            "rid": "ri.ShokurekiEntry.envelopeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.ShokurekiEntry.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.ShokurekiEntry.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "roleTitle": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoleTitle",
+            "rid": "ri.ShokurekiEntry.roleTitle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startMonth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StartMonth",
+            "rid": "ri.ShokurekiEntry.startMonth",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startYear": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StartYear",
+            "rid": "ri.ShokurekiEntry.startYear",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.ShokurekiEntry.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.ShokurekiEntry.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.ShokurekiEntry",
+        "status": "ACTIVE",
+        "titleProperty": "entryId"
+      },
+      "sharedPropertyTypeMapping": {}
+    }
+  },
+  "ontology": {
+    "apiName": "cloudItonamiAppItonamiRirekisho",
+    "description": "Ontology for operator-blind resume authoring where encrypted personal data (envelope) is structurally inaccessible to operators while non-PII cohort projections remain queryable.",
+    "displayName": "Rirekisho Operator-Blind Resume Ontology",
+    "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-rirekisho-v1"
+  },
+  "queryTypes": {},
+  "sharedPropertyTypes": {
+    "egressPermitted": {
+      "apiName": "egressPermitted",
+      "dataType": {
+        "type": "boolean"
+      },
+      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
+      "displayName": "Egress Permitted",
+      "rid": "ri.spt.egressPermitted",
+      "typeClasses": []
+    },
+    "executionMode": {
+      "apiName": "executionMode",
+      "dataType": {
+        "type": "string"
+      },
+      "description": "Palantir OSDK governed execution mode.",
+      "displayName": "Execution Mode",
+      "rid": "ri.spt.executionMode",
+      "typeClasses": []
+    },
+    "governanceStatus": {
+      "apiName": "governanceStatus",
+      "dataType": {
+        "type": "string"
+      },
+      "description": "Fail-closed OSDK governance state.",
+      "displayName": "Governance Status",
+      "rid": "ri.spt.governanceStatus",
+      "typeClasses": []
+    },
+    "validationDigest": {
+      "apiName": "validationDigest",
+      "dataType": {
+        "type": "string"
+      },
+      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+      "displayName": "Validation Digest",
+      "rid": "ri.spt.validationDigest",
+      "typeClasses": []
+    }
+  },
+  "valueTypes": {}
+}
