@@ -13,6 +13,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CohortProjection,
   DisclosureRecord,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   ProvenanceChain,
   QuotaAllocation,
   RirekishoEnvelope,

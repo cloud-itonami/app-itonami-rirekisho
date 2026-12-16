@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deriveCohortProjection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    aggregateSkillSet: {
+      displayName: 'AggregateSkillSet';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     countryCode: {
       displayName: 'CountryCode';
       multiplicity: false;
@@ -29,10 +41,10 @@ export namespace deriveCohortProjection {
       nullable: false;
       type: 'boolean';
     };
-    envelopeId: {
-      displayName: 'EnvelopeId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -53,22 +65,28 @@ export namespace deriveCohortProjection {
       nullable: false;
       type: 'string';
     };
-    projectionId: {
-      displayName: 'ProjectionId';
+    memberCount: {
+      displayName: 'MemberCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     seniorityLevel: {
       displayName: 'SeniorityLevel';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
-    };
-    skillCount: {
-      displayName: 'SkillCount';
-      multiplicity: false;
-      nullable: true;
       type: 'integer';
     };
     updatedAt: {
@@ -86,16 +104,20 @@ export namespace deriveCohortProjection {
   };
 
   /**
-   * Derive a non-PII cohort projection from an envelope, enforcing k-anonymity thresholds and quota limits.
+   * Derive a non-PII cohort projection from shokureki entries using k-anonymity thresholds.
    */
   export interface Params {
+    readonly aggregateSkillSet?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly countryCode: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly envelopeId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +125,13 @@ export namespace deriveCohortProjection {
 
     readonly iscoCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly projectionId: ActionParam.PrimitiveType<'string'>;
+    readonly memberCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly seniorityLevel: ActionParam.PrimitiveType<'integer'>;
-
-    readonly skillCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace deriveCohortProjection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Derive a non-PII cohort projection from an envelope, enforcing k-anonymity thresholds and quota limits.
+     * Derive a non-PII cohort projection from shokureki entries using k-anonymity thresholds.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deriveCohortProjection.Params,
@@ -132,30 +156,33 @@ export namespace deriveCohortProjection {
 }
 
 /**
- * Derive a non-PII cohort projection from an envelope, enforcing k-anonymity thresholds and quota limits.
+ * Derive a non-PII cohort projection from shokureki entries using k-anonymity thresholds.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [aggregateSkillSet]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} countryCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [envelopeId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} iscoCode
- * @param {ActionParam.PrimitiveType<"string">} projectionId
+ * @param {ActionParam.PrimitiveType<"integer">} [memberCount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} seniorityLevel
- * @param {ActionParam.PrimitiveType<"integer">} [skillCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deriveCohortProjection extends ActionDefinition<deriveCohortProjection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deriveCohortProjection';
-    description: 'Derive a non-PII cohort projection from an envelope, enforcing k-anonymity thresholds and quota limits.';
-    displayName: 'コホート射影導出';
+    description: 'Derive a non-PII cohort projection from shokureki entries using k-anonymity thresholds.';
+    displayName: 'コホート射影を導出';
     modifiedEntities: {
       CohortProjection: {
         created: true;

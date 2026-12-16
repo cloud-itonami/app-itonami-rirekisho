@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RirekishoEnvelope } from './RirekishoEnvelope.js';
+import type { ShokurekiEntry } from './ShokurekiEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,39 @@ import type {
 
 export namespace CohortProjection {
   export type PropertyKeys =
+    | 'aggregateSkillSet'
+    | 'canonicalTargetId'
     | 'countryCode'
     | 'createdAt'
     | 'egressPermitted'
-    | 'envelopeId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'iscoCode'
-    | 'projectionId'
+    | 'memberCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'seniorityLevel'
-    | 'skillCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceEnvelope: $SingleLinkAccessor<RirekishoEnvelope>;
+    readonly targetProjections: $SingleLinkAccessor<ShokurekiEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AggregateSkillSet'
+     */
+    readonly aggregateSkillSet: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +71,9 @@ export namespace CohortProjection {
     /**
      *   property status: active
      *
-     *   display name: 'EnvelopeId'
+     *   display name: 'EntityId'
      */
-    readonly envelopeId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -80,21 +95,27 @@ export namespace CohortProjection {
     /**
      *   property status: active
      *
-     *   display name: 'ProjectionId'
+     *   display name: 'MemberCount'
      */
-    readonly projectionId: $PropType['string'];
+    readonly memberCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SeniorityLevel'
      */
     readonly seniorityLevel: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SkillCount'
-     */
-    readonly skillCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface CohortProjection extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CohortProjection';
-  primaryKeyApiName: 'projectionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CohortProjection.ObjectSet;
     props: CohortProjection.Props;
     linksType: CohortProjection.Links;
     strictProps: CohortProjection.StrictProps;
-    requiredProps: 'projectionId';
+    requiredProps: 'entityId';
     apiName: 'CohortProjection';
-    description: 'Non-PII projection of resume data for operator-visible analytics. Contains ISCO-08 occupation codes, country, seniority level, skill sets, and aggregate counts — zero personally id';
+    description: 'Non-PII aggregate projection (ISCO-08 code, country, seniority, skill set, count) visible to operators for Datalog queries.';
     displayName: 'コホート射影';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface CohortProjection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceEnvelope: $ObjectMetadata.Link<RirekishoEnvelope, false>;
+      targetProjections: $ObjectMetadata.Link<ShokurekiEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'projectionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AggregateSkillSet'
+       */
+      aggregateSkillSet: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +212,9 @@ export interface CohortProjection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnvelopeId'
+       *   display name: 'EntityId'
        */
-      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +236,27 @@ export interface CohortProjection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProjectionId'
+       *   display name: 'MemberCount'
        */
-      projectionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      memberCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SeniorityLevel'
        */
       seniorityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SkillCount'
-       */
-      skillCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface CohortProjection extends $ObjectTypeDefinition {
     };
     rid: 'ri.CohortProjection';
     status: 'ACTIVE';
-    titleProperty: 'projectionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const CohortProjection = {
   type: 'object',
   apiName: 'CohortProjection',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'projectionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CohortProjection',

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RirekishoEnvelope } from './RirekishoEnvelope.js';
+import type { ProvenanceChain } from './ProvenanceChain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +17,39 @@ import type {
 
 export namespace DisclosureRecord {
   export type PropertyKeys =
-    | 'accessedAt'
-    | 'accessOutcome'
+    | 'accessScope'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'disclosureId'
+    | 'disclosureTimestamp'
     | 'egressPermitted'
+    | 'entityId'
     | 'envelopeId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isAuthorized'
+    | 'ontologyVerificationState'
+    | 'recipientId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly targetEnvelope: $SingleLinkAccessor<RirekishoEnvelope>;
+    readonly disclosureEvents: $SingleLinkAccessor<ProvenanceChain>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccessedAt'
+     *   display name: 'AccessScope'
      */
-    readonly accessedAt: $PropType['timestamp'] | undefined;
+    readonly accessScope: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AccessOutcome'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly accessOutcome: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,15 +59,21 @@ export namespace DisclosureRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DisclosureId'
+     *   display name: 'DisclosureTimestamp'
      */
-    readonly disclosureId: $PropType['string'];
+    readonly disclosureTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -88,6 +98,24 @@ export namespace DisclosureRecord {
      *   display name: 'IsAuthorized'
      */
     readonly isAuthorized: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecipientId'
+     */
+    readonly recipientId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +149,16 @@ export interface DisclosureRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DisclosureRecord';
-  primaryKeyApiName: 'disclosureId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DisclosureRecord.ObjectSet;
     props: DisclosureRecord.Props;
     linksType: DisclosureRecord.Links;
     strictProps: DisclosureRecord.StrictProps;
-    requiredProps: 'disclosureId';
+    requiredProps: 'entityId';
     apiName: 'DisclosureRecord';
-    description: 'An immutable audit record of when and by whom (if anyone) a disclosure event occurred on the envelope surface. Tracks access attempts and their outcomes.';
+    description: 'Record of a disclosure event where encrypted data was made accessible to an authorized party.';
     displayName: '開示記録';
     icon: {
       type: 'blueprint';
@@ -139,30 +167,30 @@ export interface DisclosureRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetEnvelope: $ObjectMetadata.Link<RirekishoEnvelope, false>;
+      disclosureEvents: $ObjectMetadata.Link<ProvenanceChain, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'disclosureId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AccessedAt'
+       *   display name: 'AccessScope'
        */
-      accessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      accessScope: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AccessOutcome'
+       *   display name: 'CanonicalTargetId'
        */
-      accessOutcome: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,15 +200,21 @@ export interface DisclosureRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DisclosureId'
+       *   display name: 'DisclosureTimestamp'
        */
-      disclosureId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      disclosureTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,6 +242,24 @@ export interface DisclosureRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecipientId'
+       */
+      recipientId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -220,7 +272,7 @@ export interface DisclosureRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.DisclosureRecord';
     status: 'ACTIVE';
-    titleProperty: 'disclosureId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const DisclosureRecord = {
   type: 'object',
   apiName: 'DisclosureRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'disclosureId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DisclosureRecord',

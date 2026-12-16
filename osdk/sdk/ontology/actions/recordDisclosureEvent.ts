@@ -11,16 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordDisclosureEvent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accessedAt: {
-      displayName: 'AccessedAt';
+    accessScope: {
+      displayName: 'AccessScope';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    accessOutcome: {
-      displayName: 'AccessOutcome';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,17 +29,23 @@ export namespace recordDisclosureEvent {
       nullable: false;
       type: 'timestamp';
     };
-    disclosureId: {
-      displayName: 'DisclosureId';
+    disclosureTimestamp: {
+      displayName: 'DisclosureTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     envelopeId: {
       displayName: 'EnvelopeId';
@@ -65,6 +71,24 @@ export namespace recordDisclosureEvent {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recipientId: {
+      displayName: 'RecipientId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -80,18 +104,20 @@ export namespace recordDisclosureEvent {
   };
 
   /**
-   * Record an access attempt on an envelope surface, capturing outcome and authorization status.
+   * Record an authorized disclosure event when encrypted envelope data is shared with a verified party.
    */
   export interface Params {
-    readonly accessedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly accessScope?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly accessOutcome: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly disclosureId: ActionParam.PrimitiveType<'string'>;
+    readonly disclosureTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly envelopeId: ActionParam.PrimitiveType<'string'>;
 
@@ -101,6 +127,12 @@ export namespace recordDisclosureEvent {
 
     readonly isAuthorized?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recipientId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
@@ -109,7 +141,7 @@ export namespace recordDisclosureEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record an access attempt on an envelope surface, capturing outcome and authorization status.
+     * Record an authorized disclosure event when encrypted envelope data is shared with a verified party.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordDisclosureEvent.Params,
@@ -124,29 +156,33 @@ export namespace recordDisclosureEvent {
 }
 
 /**
- * Record an access attempt on an envelope surface, capturing outcome and authorization status.
+ * Record an authorized disclosure event when encrypted envelope data is shared with a verified party.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} accessedAt
- * @param {ActionParam.PrimitiveType<"string">} accessOutcome
+ * @param {ActionParam.PrimitiveType<"string">} [accessScope]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} disclosureId
+ * @param {ActionParam.PrimitiveType<"timestamp">} disclosureTimestamp
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} envelopeId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isAuthorized]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} recipientId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordDisclosureEvent extends ActionDefinition<recordDisclosureEvent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordDisclosureEvent';
-    description: 'Record an access attempt on an envelope surface, capturing outcome and authorization status.';
-    displayName: '開示記録';
+    description: 'Record an authorized disclosure event when encrypted envelope data is shared with a verified party.';
+    displayName: '開示イベントを記録';
     modifiedEntities: {
       DisclosureRecord: {
         created: true;

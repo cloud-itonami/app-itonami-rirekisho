@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-rirekisho")
   (:iri-base "https://itonami.cloud/ns/rirekisho-operator-blind#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :rirekisho-operator-blind/RirekishoEnvelope
     (:extends [:kotoba/Resource])
-    (:implements [:rirekisho-operator-blind/DomainGovernedArtifact])
-    (:primary-key :rirekisho-operator-blind/envelopeId)
-    (:required [:rirekisho-operator-blind/envelopeId :rirekisho-operator-blind/sealFingerprint :rirekisho-operator-blind/isSealed :rirekisho-operator-blind/formVersion])
-    (:invariant "A RirekishoEnvelope with isSealed=true must never expose plaintext personal fields to any operator-visible query surface; only CohortProject")
-    (:meaning "Structural confidentiality boundary"))
-
-  (class :rirekisho-operator-blind/CohortProjection
-    (:extends [:kotoba/Resource])
-    (:implements [:rirekisho-operator-blind/DomainGovernedArtifact])
-    (:primary-key :rirekisho-operator-blind/projectionId)
-    (:required [:rirekisho-operator-blind/projectionId :rirekisho-operator-blind/iscoCode :rirekisho-operator-blind/countryCode :rirekisho-operator-blind/seniorityLevel :rirekisho-operator-blind/skillCount :rirekisho-operator-blind/envelopeId])
-    (:invariant "The fields commuteTime, dependentsCount, spouse, and spouseDependentObligation must not exist in any RirekishoEnvelope property set; writing")
-    (:meaning "MHLW 2021 form compliance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :rirekisho-operator-blind/entityId)
+    (:required [:rirekisho-operator-blind/entityId :rirekisho-operator-blind/sealTimestamp :rirekisho-operator-blind/envelopeDigest :rirekisho-operator-blind/isSealed :rirekisho-operator-blind/cryptoProviderId])
+    (:invariant "A sealed RirekishoEnvelope must have isSealed=true and envelopeDigest set; no operator-visible property may contain PII fields.")
+    (:meaning "Structural guarantee that operator cannot read envelope contents"))
 
   (class :rirekisho-operator-blind/ShokurekiEntry
     (:extends [:kotoba/Resource])
-    (:implements [:rirekisho-operator-blind/DomainGovernedArtifact])
-    (:primary-key :rirekisho-operator-blind/entryId)
-    (:required [:rirekisho-operator-blind/entryId :rirekisho-operator-blind/employerName :rirekisho-operator-blind/roleTitle :rirekisho-operator-blind/startMonth :rirekisho-operator-blind/startYear :rirekisho-operator-blind/endMonth :rirekisho-operator-blind/endYear :rirekisho-operator-blind/envelopeId])
-    (:invariant "A QuotaAllocation's currentUsage must never exceed maxProjections, and any CohortProjection derivation must satisfy the kAnonymityThreshold")
-    (:meaning "Privacy threshold enforcement"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :rirekisho-operator-blind/entityId)
+    (:required [:rirekisho-operator-blind/entityId :rirekisho-operator-blind/roleTitle :rirekisho-operator-blind/companyName :rirekisho-operator-blind/startYear :rirekisho-operator-blind/endYear :rirekisho-operator-blind/skillTags])
+    (:invariant "Every CohortProjection must have memberCount >= k (default k=5); projections with memberCount < k must be suppressed or merged.")
+    (:meaning "K-anonymity enforcement on cohort projections"))
+
+  (class :rirekisho-operator-blind/CohortProjection
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :rirekisho-operator-blind/entityId)
+    (:required [:rirekisho-operator-blind/entityId :rirekisho-operator-blind/iscoCode :rirekisho-operator-blind/countryCode :rirekisho-operator-blind/seniorityLevel :rirekisho-operator-blind/aggregateSkillSet :rirekisho-operator-blind/memberCount])
+    (:invariant "No new RirekishoEnvelope may be sealed under a QuotaAllocation where consumedCount >= allocatedCount or isExhausted=true.")
+    (:meaning "Prevent envelope creation beyond allocated quota"))
 
   (class :rirekisho-operator-blind/QuotaAllocation
     (:extends [:kotoba/Resource])
-    (:implements [:rirekisho-operator-blind/DomainGovernedArtifact])
-    (:primary-key :rirekisho-operator-blind/quotaId)
-    (:required [:rirekisho-operator-blind/quotaId :rirekisho-operator-blind/maxProjections :rirekisho-operator-blind/currentUsage :rirekisho-operator-blind/kAnonymityThreshold :rirekisho-operator-blind/envelopeId])
-    (:invariant "ProvenanceChain entries are append-only; once a transformStep is recorded, it cannot be modified or deleted, ensuring traceable derivation f")
-    (:meaning "Audit trail integrity"))
-
-  (class :rirekisho-operator-blind/DisclosureRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:rirekisho-operator-blind/DomainGovernedArtifact])
-    (:primary-key :rirekisho-operator-blind/disclosureId)
-    (:required [:rirekisho-operator-blind/disclosureId :rirekisho-operator-blind/envelopeId :rirekisho-operator-blind/accessOutcome :rirekisho-operator-blind/accessedAt :rirekisho-operator-blind/isAuthorized])
-    (:invariant "Every DisclosureRecord must reference exactly one RirekishoEnvelope via envelopeId, and accessOutcome must be one of: granted, denied, refus")
-    (:meaning "Access accountability"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :rirekisho-operator-blind/entityId)
+    (:required [:rirekisho-operator-blind/entityId :rirekisho-operator-blind/allocatedCount :rirekisho-operator-blind/consumedCount :rirekisho-operator-blind/windowStart :rirekisho-operator-blind/windowEnd :rirekisho-operator-blind/isExhausted])
+    (:invariant "ProvenanceChain steps must be strictly ordered by stepIndex with no gaps; each stepDigest must chain from the previous step's digest.")
+    (:meaning "Append-only integrity of the provenance chain"))
 
   (class :rirekisho-operator-blind/ProvenanceChain
     (:extends [:kotoba/Resource])
-    (:implements [:rirekisho-operator-blind/DomainGovernedArtifact])
-    (:primary-key :rirekisho-operator-blind/chainId)
-    (:required [:rirekisho-operator-blind/chainId :rirekisho-operator-blind/sourceEnvelopeId :rirekisho-operator-blind/targetProjectionId :rirekisho-operator-blind/transformStep :rirekisho-operator-blind/transformType :rirekisho-operator-blind/envelopeId])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A provenance chain linking data transformations from source envelope through cohort projection, ensuring traceability without exposing PII."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :rirekisho-operator-blind/entityId)
+    (:required [:rirekisho-operator-blind/entityId :rirekisho-operator-blind/stepIndex :rirekisho-operator-blind/actorId :rirekisho-operator-blind/stepTimestamp :rirekisho-operator-blind/stepDigest :rirekisho-operator-blind/isVerified])
+    (:invariant "ShokurekiEntry must not contain properties for commute time, dependent count, spouse, or spouse dependency obligation — these fields are str")
+    (:meaning "Structural prohibition of removed 2021 form fields"))
 
-  (relation :rirekisho-operator-blind/envelopeContainsShokureki
+  (class :rirekisho-operator-blind/DisclosureRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :rirekisho-operator-blind/entityId)
+    (:required [:rirekisho-operator-blind/entityId :rirekisho-operator-blind/disclosureTimestamp :rirekisho-operator-blind/recipientId :rirekisho-operator-blind/envelopeId :rirekisho-operator-blind/isAuthorized :rirekisho-operator-blind/accessScope])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Record of a disclosure event where encrypted data was made accessible to an authorized party."))
+
+  (relation :rirekisho-operator-blind/containsShokurekiEntry
     (:from :rirekisho-operator-blind/RirekishoEnvelope)
     (:to :rirekisho-operator-blind/ShokurekiEntry)
-    (:foreign-key :rirekisho-operator-blind/envelopeId))
+    (:foreign-key :rirekisho-operator-blind/entityId))
 
-  (relation :rirekisho-operator-blind/envelopeYieldsCohortProjection
-    (:from :rirekisho-operator-blind/RirekishoEnvelope)
+  (relation :rirekisho-operator-blind/projectsToCohort
+    (:from :rirekisho-operator-blind/ShokurekiEntry)
     (:to :rirekisho-operator-blind/CohortProjection)
-    (:foreign-key :rirekisho-operator-blind/envelopeId))
+    (:foreign-key :rirekisho-operator-blind/entityId))
 
-  (relation :rirekisho-operator-blind/envelopeGovernsQuota
+  (relation :rirekisho-operator-blind/governedByQuota
     (:from :rirekisho-operator-blind/RirekishoEnvelope)
     (:to :rirekisho-operator-blind/QuotaAllocation)
-    (:foreign-key :rirekisho-operator-blind/envelopeId))
+    (:foreign-key :rirekisho-operator-blind/entityId))
 
-  (relation :rirekisho-operator-blind/envelopeHasDisclosure
-    (:from :rirekisho-operator-blind/RirekishoEnvelope)
-    (:to :rirekisho-operator-blind/DisclosureRecord)
-    (:foreign-key :rirekisho-operator-blind/envelopeId))
-
-  (relation :rirekisho-operator-blind/envelopeFeedsProvenance
+  (relation :rirekisho-operator-blind/tracedByProvenance
     (:from :rirekisho-operator-blind/RirekishoEnvelope)
     (:to :rirekisho-operator-blind/ProvenanceChain)
-    (:foreign-key :rirekisho-operator-blind/envelopeId))
+    (:foreign-key :rirekisho-operator-blind/entityId))
+
+  (relation :rirekisho-operator-blind/triggeredDisclosure
+    (:from :rirekisho-operator-blind/ProvenanceChain)
+    (:to :rirekisho-operator-blind/DisclosureRecord)
+    (:foreign-key :rirekisho-operator-blind/entityId))
+
+  (cross-relation :rirekisho-operator-blind/rirekishoOperatorBlindToRepositoryAnchor
+    (:from :rirekisho-operator-blind/RirekishoEnvelope)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :rirekisho-operator-blind/repositoryAnchorId))
+
+  (cross-relation :rirekisho-operator-blind/rirekishoOperatorBlindToCanonicalParent
+    (:from :rirekisho-operator-blind/RirekishoEnvelope)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :rirekisho-operator-blind/canonicalTargetId))
 
   (action :rirekisho-operator-blind/seal-rirekisho-envelope
     (:target :rirekisho-operator-blind/RirekishoEnvelope)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Seal a new resume envelope using the injected seal-fn, making personal data structurally unreadable to operators."))
-
-  (action :rirekisho-operator-blind/derive-cohort-projection
-    (:target :rirekisho-operator-blind/CohortProjection)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Derive a non-PII cohort projection from an envelope, enforcing k-anonymity thresholds and quota limits."))
-
-  (action :rirekisho-operator-blind/record-disclosure-event
-    (:target :rirekisho-operator-blind/DisclosureRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Record an access attempt on an envelope surface, capturing outcome and authorization status."))
+    (:meaning "Seal a resume envelope with actor-side encryption, making PII inaccessible to operators."))
 
   (action :rirekisho-operator-blind/allocate-quota
     (:target :rirekisho-operator-blind/QuotaAllocation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Allocate a new quota for cohort projection derivation against a specific envelope."))
+    (:meaning "Allocate a new quota window for envelope creation within a defined time period."))
 
   (action :rirekisho-operator-blind/append-provenance-step
     (:target :rirekisho-operator-blind/ProvenanceChain)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Append a new transformation step to the provenance chain, linking source envelope to derived projection."))
+    (:meaning "Append an immutable provenance step to the chain, recording actor and action digest."))
+
+  (action :rirekisho-operator-blind/derive-cohort-projection
+    (:target :rirekisho-operator-blind/CohortProjection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Derive a non-PII cohort projection from shokureki entries using k-anonymity thresholds."))
+
+  (action :rirekisho-operator-blind/record-disclosure-event
+    (:target :rirekisho-operator-blind/DisclosureRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record an authorized disclosure event when encrypted envelope data is shared with a verified party."))
 
 )

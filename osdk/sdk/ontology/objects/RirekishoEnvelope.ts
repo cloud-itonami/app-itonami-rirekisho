@@ -2,10 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ShokurekiEntry } from './ShokurekiEntry.js';
-import type { CohortProjection } from './CohortProjection.js';
 import type { QuotaAllocation } from './QuotaAllocation.js';
-import type { DisclosureRecord } from './DisclosureRecord.js';
 import type { ProvenanceChain } from './ProvenanceChain.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,26 +21,36 @@ import type {
 
 export namespace RirekishoEnvelope {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'cryptoProviderId'
     | 'egressPermitted'
-    | 'envelopeId'
+    | 'entityId'
+    | 'envelopeDigest'
     | 'executionMode'
-    | 'formVersion'
     | 'governanceStatus'
     | 'isSealed'
-    | 'sealFingerprint'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sealTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cohortProjections: CohortProjection.ObjectSet;
-    readonly disclosureRecords: DisclosureRecord.ObjectSet;
-    readonly provenanceChains: ProvenanceChain.ObjectSet;
-    readonly quotaAllocations: QuotaAllocation.ObjectSet;
-    readonly workHistoryEntries: ShokurekiEntry.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governingAllocation: QuotaAllocation.ObjectSet;
+    readonly parentEnvelope: ShokurekiEntry.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly tracedEnvelope: ProvenanceChain.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,27 +60,33 @@ export namespace RirekishoEnvelope {
     /**
      *   property status: active
      *
+     *   display name: 'CryptoProviderId'
+     */
+    readonly cryptoProviderId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EnvelopeId'
+     *   display name: 'EntityId'
      */
-    readonly envelopeId: $PropType['string'];
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EnvelopeDigest'
+     */
+    readonly envelopeDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FormVersion'
-     */
-    readonly formVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +102,21 @@ export namespace RirekishoEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'SealFingerprint'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sealFingerprint: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealTimestamp'
+     */
+    readonly sealTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -122,16 +150,16 @@ export interface RirekishoEnvelope extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RirekishoEnvelope';
-  primaryKeyApiName: 'envelopeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RirekishoEnvelope.ObjectSet;
     props: RirekishoEnvelope.Props;
     linksType: RirekishoEnvelope.Links;
     strictProps: RirekishoEnvelope.StrictProps;
-    requiredProps: 'envelopeId';
+    requiredProps: 'entityId';
     apiName: 'RirekishoEnvelope';
-    description: 'The encrypted resume envelope containing personal identity data (name, DOB, address, education history). Structurally unreadable by operators — only the data owner can decrypt via';
+    description: 'Encrypted resume envelope containing PII (name, DOB, address, education history) that is structurally inaccessible to operators.';
     displayName: '履歴書封筒';
     icon: {
       type: 'blueprint';
@@ -140,22 +168,28 @@ export interface RirekishoEnvelope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cohortProjections: $ObjectMetadata.Link<CohortProjection, true>;
-      disclosureRecords: $ObjectMetadata.Link<DisclosureRecord, true>;
-      provenanceChains: $ObjectMetadata.Link<ProvenanceChain, true>;
-      quotaAllocations: $ObjectMetadata.Link<QuotaAllocation, true>;
-      workHistoryEntries: $ObjectMetadata.Link<ShokurekiEntry, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governingAllocation: $ObjectMetadata.Link<QuotaAllocation, true>;
+      parentEnvelope: $ObjectMetadata.Link<ShokurekiEntry, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      tracedEnvelope: $ObjectMetadata.Link<ProvenanceChain, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'envelopeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -165,27 +199,33 @@ export interface RirekishoEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CryptoProviderId'
+       */
+      cryptoProviderId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EnvelopeId'
+       *   display name: 'EntityId'
        */
-      envelopeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EnvelopeDigest'
+       */
+      envelopeDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FormVersion'
-       */
-      formVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,9 +241,21 @@ export interface RirekishoEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SealFingerprint'
+       *   display name: 'OntologyVerificationState'
        */
-      sealFingerprint: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealTimestamp'
+       */
+      sealTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,7 +271,7 @@ export interface RirekishoEnvelope extends $ObjectTypeDefinition {
     };
     rid: 'ri.RirekishoEnvelope';
     status: 'ACTIVE';
-    titleProperty: 'envelopeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -229,7 +281,7 @@ export const RirekishoEnvelope = {
   type: 'object',
   apiName: 'RirekishoEnvelope',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'envelopeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RirekishoEnvelope',
