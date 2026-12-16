@@ -17,23 +17,45 @@ import type {
 
 export namespace QuotaAllocation {
   export type PropertyKeys =
+    | 'allocatedCount'
+    | 'canonicalTargetId'
+    | 'consumedCount'
     | 'createdAt'
-    | 'currentUsage'
     | 'egressPermitted'
-    | 'envelopeId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'kAnonymityThreshold'
-    | 'maxProjections'
-    | 'quotaId'
+    | 'isExhausted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'windowEnd'
+    | 'windowStart';
 
   export interface Links {
-    readonly governingEnvelope: $SingleLinkAccessor<RirekishoEnvelope>;
+    readonly governedEnvelopes: $SingleLinkAccessor<RirekishoEnvelope>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AllocatedCount'
+     */
+    readonly allocatedCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConsumedCount'
+     */
+    readonly consumedCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -43,21 +65,15 @@ export namespace QuotaAllocation {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentUsage'
-     */
-    readonly currentUsage: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EnvelopeId'
+     *   display name: 'EntityId'
      */
-    readonly envelopeId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -73,21 +89,21 @@ export namespace QuotaAllocation {
     /**
      *   property status: active
      *
-     *   display name: 'KAnonymityThreshold'
+     *   display name: 'IsExhausted'
      */
-    readonly kAnonymityThreshold: $PropType['integer'] | undefined;
+    readonly isExhausted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxProjections'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxProjections: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuotaId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly quotaId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +116,18 @@ export namespace QuotaAllocation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WindowEnd'
+     */
+    readonly windowEnd: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WindowStart'
+     */
+    readonly windowStart: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -121,17 +149,17 @@ export interface QuotaAllocation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'QuotaAllocation';
-  primaryKeyApiName: 'quotaId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: QuotaAllocation.ObjectSet;
     props: QuotaAllocation.Props;
     linksType: QuotaAllocation.Links;
     strictProps: QuotaAllocation.StrictProps;
-    requiredProps: 'quotaId';
+    requiredProps: 'entityId';
     apiName: 'QuotaAllocation';
-    description: 'A quota allocation record governing how many cohort projections may be derived from a given envelope, enforcing k-anonymity thresholds.';
-    displayName: 'クォータ配分';
+    description: 'Allocation record governing how many resume envelopes may be created or processed within a time window.';
+    displayName: 'クォータ割当';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +167,36 @@ export interface QuotaAllocation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingEnvelope: $ObjectMetadata.Link<RirekishoEnvelope, false>;
+      governedEnvelopes: $ObjectMetadata.Link<RirekishoEnvelope, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'quotaId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AllocatedCount'
+       */
+      allocatedCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConsumedCount'
+       */
+      consumedCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,21 +206,15 @@ export interface QuotaAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentUsage'
-       */
-      currentUsage: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EnvelopeId'
+       *   display name: 'EntityId'
        */
-      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +230,21 @@ export interface QuotaAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'KAnonymityThreshold'
+       *   display name: 'IsExhausted'
        */
-      kAnonymityThreshold: $PropertyDef<'integer', 'nullable', 'single'>;
+      isExhausted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxProjections'
+       *   display name: 'OntologyVerificationState'
        */
-      maxProjections: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuotaId'
+       *   display name: 'RepositoryAnchorId'
        */
-      quotaId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,10 +257,22 @@ export interface QuotaAllocation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WindowEnd'
+       */
+      windowEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WindowStart'
+       */
+      windowStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.QuotaAllocation';
     status: 'ACTIVE';
-    titleProperty: 'quotaId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const QuotaAllocation = {
   type: 'object',
   apiName: 'QuotaAllocation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'quotaId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.QuotaAllocation',

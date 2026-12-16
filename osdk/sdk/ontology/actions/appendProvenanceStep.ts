@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace appendProvenanceStep {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chainId: {
-      displayName: 'ChainId';
+    actorId: {
+      displayName: 'ActorId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,10 +35,10 @@ export namespace appendProvenanceStep {
       nullable: false;
       type: 'boolean';
     };
-    envelopeId: {
-      displayName: 'EnvelopeId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -47,29 +53,41 @@ export namespace appendProvenanceStep {
       nullable: false;
       type: 'string';
     };
-    sourceEnvelopeId: {
-      displayName: 'SourceEnvelopeId';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    targetProjectionId: {
-      displayName: 'TargetProjectionId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    transformStep: {
-      displayName: 'TransformStep';
+    stepDigest: {
+      displayName: 'StepDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    stepIndex: {
+      displayName: 'StepIndex';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    transformType: {
-      displayName: 'TransformType';
+    stepTimestamp: {
+      displayName: 'StepTimestamp';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace appendProvenanceStep {
   };
 
   /**
-   * Append a new transformation step to the provenance chain, linking source envelope to derived projection.
+   * Append an immutable provenance step to the chain, recording actor and action digest.
    */
   export interface Params {
-    readonly chainId: ActionParam.PrimitiveType<'string'>;
+    readonly actorId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly envelopeId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceEnvelopeId: ActionParam.PrimitiveType<'string'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly targetProjectionId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly transformStep: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly transformType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly stepDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly stepIndex: ActionParam.PrimitiveType<'integer'>;
+
+    readonly stepTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace appendProvenanceStep {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Append a new transformation step to the provenance chain, linking source envelope to derived projection.
+     * Append an immutable provenance step to the chain, recording actor and action digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: appendProvenanceStep.Params,
@@ -132,30 +156,33 @@ export namespace appendProvenanceStep {
 }
 
 /**
- * Append a new transformation step to the provenance chain, linking source envelope to derived projection.
+ * Append an immutable provenance step to the chain, recording actor and action digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} chainId
+ * @param {ActionParam.PrimitiveType<"string">} actorId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [envelopeId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} sourceEnvelopeId
- * @param {ActionParam.PrimitiveType<"string">} targetProjectionId
- * @param {ActionParam.PrimitiveType<"integer">} transformStep
- * @param {ActionParam.PrimitiveType<"string">} [transformType]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [stepDigest]
+ * @param {ActionParam.PrimitiveType<"integer">} stepIndex
+ * @param {ActionParam.PrimitiveType<"timestamp">} stepTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface appendProvenanceStep extends ActionDefinition<appendProvenanceStep.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'appendProvenanceStep';
-    description: 'Append a new transformation step to the provenance chain, linking source envelope to derived projection.';
-    displayName: '来歴ステップ追加';
+    description: 'Append an immutable provenance step to the chain, recording actor and action digest.';
+    displayName: '来歴ステップを追加';
     modifiedEntities: {
       ProvenanceChain: {
         created: true;

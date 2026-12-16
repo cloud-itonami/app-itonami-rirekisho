@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RirekishoEnvelope } from './RirekishoEnvelope.js';
+import type { CohortProjection } from './CohortProjection.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,26 +18,40 @@ import type {
 
 export namespace ShokurekiEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'companyName'
     | 'createdAt'
     | 'egressPermitted'
-    | 'employerName'
-    | 'endMonth'
     | 'endYear'
-    | 'entryId'
-    | 'envelopeId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'roleTitle'
-    | 'startMonth'
+    | 'skillTags'
     | 'startYear'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentEnvelope: $SingleLinkAccessor<RirekishoEnvelope>;
+    readonly childEntries: $SingleLinkAccessor<RirekishoEnvelope>;
+    readonly sourceEntry: CohortProjection.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompanyName'
+     */
+    readonly companyName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,33 +67,15 @@ export namespace ShokurekiEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EmployerName'
-     */
-    readonly employerName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndMonth'
-     */
-    readonly endMonth: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EndYear'
      */
     readonly endYear: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntityId'
      */
-    readonly entryId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EnvelopeId'
-     */
-    readonly envelopeId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -94,15 +91,27 @@ export namespace ShokurekiEntry {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RoleTitle'
      */
     readonly roleTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartMonth'
+     *   display name: 'SkillTags'
      */
-    readonly startMonth: $PropType['integer'] | undefined;
+    readonly skillTags: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -142,17 +151,17 @@ export interface ShokurekiEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ShokurekiEntry';
-  primaryKeyApiName: 'entryId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ShokurekiEntry.ObjectSet;
     props: ShokurekiEntry.Props;
     linksType: ShokurekiEntry.Links;
     strictProps: ShokurekiEntry.StrictProps;
-    requiredProps: 'entryId';
+    requiredProps: 'entityId';
     apiName: 'ShokurekiEntry';
-    description: 'A single work-history entry within the resume, containing employer, role, period, and responsibilities. Part of the encrypted envelope surface.';
-    displayName: '職歴エントリ';
+    description: 'Individual work-history entry within a resume, containing role, company, period, and skill tags.';
+    displayName: '職務経歴書エントリ';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -160,18 +169,31 @@ export interface ShokurekiEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentEnvelope: $ObjectMetadata.Link<RirekishoEnvelope, false>;
+      childEntries: $ObjectMetadata.Link<RirekishoEnvelope, false>;
+      sourceEntry: $ObjectMetadata.Link<CohortProjection, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entryId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompanyName'
+       */
+      companyName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,33 +209,15 @@ export interface ShokurekiEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EmployerName'
-       */
-      employerName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndMonth'
-       */
-      endMonth: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EndYear'
        */
       endYear: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntityId'
        */
-      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EnvelopeId'
-       */
-      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,15 +233,27 @@ export interface ShokurekiEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RoleTitle'
        */
       roleTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartMonth'
+       *   display name: 'SkillTags'
        */
-      startMonth: $PropertyDef<'integer', 'nullable', 'single'>;
+      skillTags: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,7 +275,7 @@ export interface ShokurekiEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.ShokurekiEntry';
     status: 'ACTIVE';
-    titleProperty: 'entryId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -269,7 +285,7 @@ export const ShokurekiEntry = {
   type: 'object',
   apiName: 'ShokurekiEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entryId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ShokurekiEntry',

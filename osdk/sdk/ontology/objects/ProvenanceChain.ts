@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RirekishoEnvelope } from './RirekishoEnvelope.js';
+import type { DisclosureRecord } from './DisclosureRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,40 @@ import type {
 
 export namespace ProvenanceChain {
   export type PropertyKeys =
-    | 'chainId'
+    | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'envelopeId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'sourceEnvelopeId'
-    | 'targetProjectionId'
-    | 'transformStep'
-    | 'transformType'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'stepDigest'
+    | 'stepIndex'
+    | 'stepTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceEnvelope: $SingleLinkAccessor<RirekishoEnvelope>;
+    readonly provenanceSteps: $SingleLinkAccessor<RirekishoEnvelope>;
+    readonly sourceChain: DisclosureRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChainId'
+     *   display name: 'ActorId'
      */
-    readonly chainId: $PropType['string'];
+    readonly actorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +67,9 @@ export namespace ProvenanceChain {
     /**
      *   property status: active
      *
-     *   display name: 'EnvelopeId'
+     *   display name: 'EntityId'
      */
-    readonly envelopeId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,27 +85,39 @@ export namespace ProvenanceChain {
     /**
      *   property status: active
      *
-     *   display name: 'SourceEnvelopeId'
+     *   display name: 'IsVerified'
      */
-    readonly sourceEnvelopeId: $PropType['string'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetProjectionId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly targetProjectionId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransformStep'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly transformStep: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransformType'
+     *   display name: 'StepDigest'
      */
-    readonly transformType: $PropType['string'] | undefined;
+    readonly stepDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StepIndex'
+     */
+    readonly stepIndex: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StepTimestamp'
+     */
+    readonly stepTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +151,16 @@ export interface ProvenanceChain extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ProvenanceChain';
-  primaryKeyApiName: 'chainId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ProvenanceChain.ObjectSet;
     props: ProvenanceChain.Props;
     linksType: ProvenanceChain.Links;
     strictProps: ProvenanceChain.StrictProps;
-    requiredProps: 'chainId';
+    requiredProps: 'entityId';
     apiName: 'ProvenanceChain';
-    description: 'A provenance chain linking data transformations from source envelope through cohort projection, ensuring traceability without exposing PII.';
+    description: 'Immutable append-only chain of provenance steps recording who performed which operation and when.';
     displayName: '来歴チェーン';
     icon: {
       type: 'blueprint';
@@ -146,24 +169,31 @@ export interface ProvenanceChain extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceEnvelope: $ObjectMetadata.Link<RirekishoEnvelope, false>;
+      provenanceSteps: $ObjectMetadata.Link<RirekishoEnvelope, false>;
+      sourceChain: $ObjectMetadata.Link<DisclosureRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'chainId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChainId'
+       *   display name: 'ActorId'
        */
-      chainId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      actorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +209,9 @@ export interface ProvenanceChain extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnvelopeId'
+       *   display name: 'EntityId'
        */
-      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +227,39 @@ export interface ProvenanceChain extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceEnvelopeId'
+       *   display name: 'IsVerified'
        */
-      sourceEnvelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetProjectionId'
+       *   display name: 'OntologyVerificationState'
        */
-      targetProjectionId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransformStep'
+       *   display name: 'RepositoryAnchorId'
        */
-      transformStep: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransformType'
+       *   display name: 'StepDigest'
        */
-      transformType: $PropertyDef<'string', 'nullable', 'single'>;
+      stepDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StepIndex'
+       */
+      stepIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StepTimestamp'
+       */
+      stepTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +275,7 @@ export interface ProvenanceChain extends $ObjectTypeDefinition {
     };
     rid: 'ri.ProvenanceChain';
     status: 'ACTIVE';
-    titleProperty: 'chainId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +285,7 @@ export const ProvenanceChain = {
   type: 'object',
   apiName: 'ProvenanceChain',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'chainId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ProvenanceChain',
