@@ -49,8 +49,8 @@
    {:title "基本情報" :id "basic"}
    (dds/grid
     {:min "16rem"}
-    (field "name" "氏名" {:required? true :placeholder "川崎 純"})
-    (field "name-kana" "ふりがな" {:required? true :placeholder "かわさき じゅん"})
+    (field "name" "氏名" {:required? true :placeholder "山田 太郎"})
+    (field "name-kana" "ふりがな" {:required? true :placeholder "やまだ たろう"})
     (field "date-of-birth" "生年月日" {:placeholder "1990-04-01"})
     (field "gender-note" "性別"
            {:support "自由記述の任意欄です。2021 年の様式例で〔男・女〕の選択ではなくなりました。書かなくても構いません。"})
@@ -246,6 +246,7 @@
     ;; scittle は同一オリジンから読む。CDN にすると、プライバシーを謳うページが
     ;; 第三者に「誰がいつ開いたか」を渡すことになる。
     :head [[:script {:src "./scittle.js"}]
+           [:script {:type "application/x-scittle" :src "./kotoba/lang/text.cljs"}]
            [:script {:type "application/x-scittle" :src "./rirekisho/model.cljk"}]
            [:script {:type "application/x-scittle" :src "./rirekisho/shokureki.cljk"}]
            [:script {:type "application/x-scittle" :src "./app.cljk"}]]}

@@ -3,7 +3,7 @@
             [rirekisho.model :as model]))
 
 (def ^:private base
-  {:name "川崎 純" :name-kana "かわさき じゅん"
+  {:name "山田 太郎" :name-kana "やまだ たろう"
    :history [{:year 2016 :month 4 :description "◯◯大学 入学"}]})
 
 (deftest a-minimal-form-is-valid
