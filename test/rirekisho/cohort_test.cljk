@@ -7,14 +7,14 @@
     (let [p (cohort/project {:isco "2512" :country "JPN" :seniority "senior"
                              :skills ["clojure" "wasm"]
                              ;; 以下は project が読まないので落ちる
-                             :name "川崎 純" :date-of-birth "1985-01-01"})]
+                             :name "山田 太郎" :date-of-birth "1985-01-01"})]
       (is (= #{:cohort/isco :cohort/country :cohort/seniority :cohort/skill}
              (set (keys p))))
       (is (empty? (cohort/leaks p))))))
 
 (deftest leaks-catches-a-hand-built-projection
   (testing "手で組んだ射影に識別項目が混ざれば検出する"
-    (is (= #{:name} (cohort/leaks {:cohort/isco "2512" :name "川崎 純"})))))
+    (is (= #{:name} (cohort/leaks {:cohort/isco "2512" :name "山田 太郎"})))))
 
 (deftest a-cohort-below-k-is-not-published-at-all
   (let [projections (repeat 4 (cohort/project {:isco "2512" :country "JPN"}))

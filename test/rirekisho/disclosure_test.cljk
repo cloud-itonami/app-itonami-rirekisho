@@ -43,7 +43,7 @@
          (:problem (first (d/problems (assoc g :fields #{})))))))
 
 (deftest projection-returns-only-the-granted-fields
-  (let [resume {:name "川崎 純" :name-kana "かわさき じゅん"
+  (let [resume {:name "山田 太郎" :name-kana "やまだ たろう"
                 :date-of-birth "1985-01-01" :address "東京都…"
                 :history [{:year 2016 :month 4 :description "入学"}]}]
     (is (= #{:name :history} (set (keys (d/project resume g)))))
